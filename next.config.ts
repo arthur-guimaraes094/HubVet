@@ -42,6 +42,7 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
+    // Dynamic nonce-based Content-Security-Policy is set per request in src/proxy.ts -> src/infrastructure/database/middleware.ts
     return [
       {
         source: '/:path*',

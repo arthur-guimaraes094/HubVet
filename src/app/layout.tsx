@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Nunito } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { ThemeColorSync } from "@/components/providers/ThemeColorSync";
 import { ServiceWorkerRegistrar } from "@/components/providers/ServiceWorkerRegistrar";
-import { Analytics } from "@vercel/analytics/react";
 
 const nunito = Nunito({
   variable: "--font-nunito",
@@ -12,9 +13,13 @@ const nunito = Nunito({
 });
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#F9FAFB" },
-    { media: "(prefers-color-scheme: dark)", color: "#090D16" },
+    { media: "(prefers-color-scheme: dark)", color: "#111827" },
   ],
 };
 
@@ -32,11 +37,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html
       lang="pt-BR"
@@ -55,13 +62,14 @@ export default function RootLayout({
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
+          nonce={nonce}
         >
+          <ThemeColorSync />
           <ToastProvider>
             {children}
           </ToastProvider>
         </ThemeProvider>
         <ServiceWorkerRegistrar />
-        <Analytics />
       </body>
     </html>
   );

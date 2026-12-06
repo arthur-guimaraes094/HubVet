@@ -33,13 +33,19 @@ jobs:
         run: pnpm exec next typegen
 
       - name: Typecheck
-        run: pnpm exec tsc --noEmit
+        run: pnpm run typecheck
 
       - name: Lint
         run: pnpm run lint
 
       - name: Unit tests
-        run: pnpm dlx tsx --test tests/unit/core.test.ts
+        run: pnpm test
+
+      - name: Build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-ci-anon-key
+        run: pnpm run build
 
   create-pr:
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'

@@ -597,10 +597,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      decrement_inventory: {
-        Args: { amount: number; item_id: string }
-        Returns: undefined
-      }
       delete_patient_atomic: {
         Args: {
           p_delete_orphan_tutor?: boolean

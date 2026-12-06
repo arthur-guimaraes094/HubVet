@@ -89,7 +89,7 @@ export function estimateBirthDateFromAge(years: number, months: number): string 
   const safeYears = Number.isFinite(years) ? Math.min(150, Math.max(0, Math.floor(years))) : 0;
   const safeMonths = Number.isFinite(months) ? Math.min(1800, Math.max(0, Math.floor(months))) : 0;
 
-  const targetDay = safeYears === 0 && safeMonths === 0 && todayDay < 15 ? todayDay : 15;
+  const targetDay = Math.min(todayDay, 15);
   const estimated = new Date(
     Date.UTC(todayYear - safeYears, todayMonth - 1 - safeMonths, targetDay)
   );

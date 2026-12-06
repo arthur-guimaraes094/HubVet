@@ -5,8 +5,13 @@ import Link from 'next/link';
 import { ViewTransition } from "react";
 import { z } from 'zod';
 import { formatFullAddress } from '@/core/utils/cep';
+import type { Tables } from '@/types/supabase';
 
 export const revalidate = 0;
+
+interface ProntuarioPatientData extends Tables<'patients'> {
+  tutors: Tables<'tutors'> | Tables<'tutors'>[] | null;
+}
 
 export default async function ProntuarioPage({
   searchParams,
@@ -86,8 +91,7 @@ export default async function ProntuarioPage({
     prescriptions?: unknown;
   } | null = consultRes.data;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let patientData: any = explicitPatientRes.data ?? null;
+  let patientData: ProntuarioPatientData | null = explicitPatientRes.data ?? null;
   if (!explicitPatientId && scheduledConsultation?.patient_id && targetType === 'Paciente') {
     const fallbackPatientId = z.uuid().safeParse(scheduledConsultation.patient_id).success
       ? scheduledConsultation.patient_id
@@ -110,13 +114,13 @@ export default async function ProntuarioPage({
   const tutorAddress = tutorObj
     ? tutorObj.address ||
       formatFullAddress({
-        street: tutorObj.street,
-        number: tutorObj.number,
-        complement: tutorObj.complement,
-        neighborhood: tutorObj.neighborhood,
-        city: tutorObj.city,
-        state: tutorObj.state,
-        cep: tutorObj.cep,
+        street: tutorObj.street ?? undefined,
+        number: tutorObj.number ?? undefined,
+        complement: tutorObj.complement ?? undefined,
+        neighborhood: tutorObj.neighborhood ?? undefined,
+        city: tutorObj.city ?? undefined,
+        state: tutorObj.state ?? undefined,
+        cep: tutorObj.cep ?? undefined,
       })
     : undefined;
 
@@ -154,7 +158,7 @@ export default async function ProntuarioPage({
           patientId={patientData?.id}
           patientName={patientData?.name}
           tutorName={tutorObj?.name}
-          tutorPhone={tutorObj?.phone}
+          tutorPhone={tutorObj?.phone || undefined}
           tutorAddress={scheduledConsultation?.address || tutorAddress || undefined}
           species={patientData?.species}
           breed={patientData?.breed || undefined}

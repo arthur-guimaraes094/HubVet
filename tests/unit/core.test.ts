@@ -102,7 +102,7 @@ test('calculateVaccineSchedule - aplica regra de 21 dias para V10 e 365 dias par
   assert.equal(annual.nextDueDate, '2027-05-01'); // +365 dias
 });
 
-test('generatePixPayload - gera payload no padrão EMVCo do Banco Central com checksum CRC16', () => {
+test('generatePixPayload - gera payload no padrão EMVCo do Banco Central com checksum CRC16', async () => {
   const payload = generatePixPayload({
     key: '12345678900',
     name: 'Dra Gabriela Soares',
@@ -121,7 +121,7 @@ test('generatePixPayload - gera payload no padrão EMVCo do Banco Central com ch
   assert.match(payload, /6304[0-9A-F]{4}$/);
 
   // SVG vetorial deve ser gerado sem erros
-  const svg = generatePixQrCodeSvg(payload);
+  const svg = await generatePixQrCodeSvg(payload);
   assert.ok(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"'));
   assert.ok(svg.includes('</svg>'));
 });
@@ -876,6 +876,7 @@ describe('PWA & Offline Assets Integrity (Wave D)', () => {
     const swPath = join(process.cwd(), 'public', 'sw.js');
     const swContent = readFileSync(swPath, 'utf-8');
 
+    assert.match(swContent, /hubvet-static-v[12]/);
     assert.ok(swContent.includes("addEventListener('install'"));
     assert.ok(swContent.includes("addEventListener('activate'"));
     assert.ok(swContent.includes("addEventListener('fetch'"));
