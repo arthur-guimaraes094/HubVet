@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useId, useCallback } from 'react';
+import React, { useState, useRef, useId, useCallback, ViewTransition } from 'react';
 import { Card } from '@/components/ui/Card';
 import { MoreVertical, Edit2, Trash2 } from 'lucide-react';
 import Link from 'next/link';
@@ -166,7 +166,7 @@ export function PatientSearchList({ initialPatients }: PatientSearchListProps) {
             placeholder="Pesquisar por nome do pet, raça, espécie ou tutor..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-background rounded-2xl pl-14 pr-14 py-4 shadow-inner border border-border-strong focus:outline-none focus:ring-2 focus:ring-primary/50 focus-visible:ring-2 focus-visible:ring-primary text-foreground font-medium placeholder:text-muted-foreground transition-all text-base"
+            className="w-full bg-background rounded-2xl pl-14 pr-14 py-4 shadow-inner border border-border-strong focus:outline-none focus:ring-2 focus:ring-primary/50 focus-visible:ring-2 focus-visible:ring-primary text-foreground font-medium placeholder:text-muted-foreground transition-colors text-base"
           />
           {searchTerm && (
             <button
@@ -261,7 +261,7 @@ export function PatientSearchList({ initialPatients }: PatientSearchListProps) {
                 onMouseLeave={handleEndPress}
                 onTouchStart={(e) => handleStartPress(e, patient)}
                 onTouchEnd={handleEndPress}
-                className={`group relative flex flex-col h-full hover:shadow-sm border border-border active:shadow-inner bg-foreground/5 transition-all duration-500 rounded-3xl overflow-hidden hover:border-primary/20 select-none has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary has-[a:focus-visible]:ring-offset-2 ${
+                className={`group relative flex flex-col h-full hover:shadow-sm border border-border active:shadow-inner bg-foreground/5 transition-[transform,background-color,border-color,color,opacity] duration-200 rounded-3xl overflow-hidden hover:border-primary/20 select-none has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary has-[a:focus-visible]:ring-offset-2 ${
                   pressingPatientId === patient.id ? 'brightness-95' : ''
                 } ${lastTriggeredId === patient.id ? 'animate-haptic' : ''} ${
                   viewMode === 'list' ? 'p-5 sm:p-8 gap-4' : 'p-4 gap-2 text-center'
@@ -297,28 +297,30 @@ export function PatientSearchList({ initialPatients }: PatientSearchListProps) {
                 >
                   {/* Photo or Emoji Icon */}
                   {patient.photo_url ? (
-                    <div
-                      className={`relative rounded-full overflow-hidden border-2 border-primary/20 shadow-sm shrink-0 transition-all duration-500 group-hover:scale-105 ${
-                        viewMode === 'list'
-                          ? 'w-16 h-16 order-2 mr-2'
-                          : 'w-20 h-20 order-1 mb-2'
-                      }`}
-                    >
-                      <Image
-                        src={patient.photo_url}
-                        alt={patient.name}
-                        fill
-                        sizes="80px"
-                        unoptimized
-                        className="object-cover"
-                      />
-                    </div>
+                    <ViewTransition name={`patient-photo-${patient.id}`} share="morph" default="none">
+                      <div
+                        className={`relative rounded-full overflow-hidden border-2 border-primary/20 shadow-sm shrink-0 transition-transform duration-300 group-hover:scale-105 ${
+                          viewMode === 'list'
+                            ? 'w-16 h-16 order-2 mr-2'
+                            : 'w-20 h-20 order-1 mb-2'
+                        }`}
+                      >
+                        <Image
+                          src={patient.photo_url}
+                          alt={patient.name}
+                          fill
+                          sizes="80px"
+                          unoptimized
+                          className="object-cover"
+                        />
+                      </div>
+                    </ViewTransition>
                   ) : (
                     <div
                       aria-hidden="true"
                       className={`${
                         viewMode === 'list' ? 'text-4xl order-2 pr-4' : 'text-6xl order-1 mb-2'
-                      } transition-all duration-500 group-hover:scale-110 group-hover:-translate-y-1`}
+                      } transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-1`}
                     >
                       {patient.species === 'Canine'
                         ? '🐶'

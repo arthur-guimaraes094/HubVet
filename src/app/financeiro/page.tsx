@@ -4,6 +4,7 @@ import { buttonClasses } from '@/components/ui/Button';
 import Link from 'next/link';
 import { ViewTransition } from 'react';
 import { Metadata } from 'next';
+import { getBrazilDateString } from '@/core/utils/timezone';
 
 export const revalidate = 0;
 
@@ -35,7 +36,8 @@ export default async function FinanceiroPage() {
       )
     `)
     .eq('patients.tutors.profile_id', userId)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    .limit(500);
 
   if (invoicesError) {
     console.error('Erro ao buscar faturas:', invoicesError.code);
@@ -69,7 +71,7 @@ export default async function FinanceiroPage() {
           </Link>
         </div>
 
-        <FinanceDashboard initialInvoices={invoices} />
+        <FinanceDashboard initialInvoices={invoices} initialTodayBrt={getBrazilDateString()} />
       </main>
     </ViewTransition>
   );

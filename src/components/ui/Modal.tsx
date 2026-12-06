@@ -100,7 +100,7 @@ export function Modal({
 
     if (wasOpenRef.current) {
       wasOpenRef.current = false;
-      const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250;
+      const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 150;
       let cancelled = false;
       queueMicrotask(() => {
         if (!cancelled) {
@@ -158,7 +158,7 @@ export function Modal({
       clearTimeout(exitTimerRef.current);
       exitTimerRef.current = null;
     }
-    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250;
+    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 150;
     setIsExiting(true);
     exitTimerRef.current = setTimeout(() => {
       closedInternallyRef.current = true;
@@ -230,7 +230,7 @@ export function Modal({
       aria-modal="true"
       aria-labelledby={titleId}
       onKeyDown={handleDialogKeyDown}
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/20 backdrop-blur-sm ${
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/20 backdrop-blur-sm overscroll-contain ${
         isExiting ? 'animate-fade-out' : 'animate-fade-in'
       }`}
     >
@@ -239,10 +239,10 @@ export function Modal({
         ref={panelRef}
         tabIndex={-1}
         className={`relative w-full ${maxWidth} outline-none ${
-          isExiting ? 'animate-slide-out' : 'animate-slide-in'
+          isExiting ? 'animate-modal-out' : 'animate-modal-in'
         }`}
       >
-        <Card className="w-full shadow-xl border border-border overflow-hidden p-5 sm:p-8">
+        <Card className="w-full shadow-xl border border-border max-h-[90dvh] overflow-y-auto overscroll-contain p-5 sm:p-8">
           <div className="flex justify-between items-center mb-6 gap-3">
             <h2 id={titleId} className="text-xl font-extrabold text-primary">
               {title}

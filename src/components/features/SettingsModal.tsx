@@ -15,7 +15,7 @@ export function SettingsModal() {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="w-12 h-12 flex items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground transition-all active:scale-95"
+        className="w-12 h-12 flex items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground transition-[transform,background-color,color] active:scale-95"
         aria-label="Configurações"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -49,7 +49,7 @@ export function SettingsModal() {
                 type="button"
                 aria-pressed={theme === "light"}
                 onClick={() => setTheme("light")}
-                className={`flex-1 min-h-[44px] flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-lg transition-all ${
+                className={`flex-1 min-h-[44px] flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-lg transition-[background-color,border-color,color,opacity] ${
                   theme === "light"
                     ? "bg-card shadow-sm border border-border-strong text-foreground font-bold"
                     : "text-muted-foreground hover:text-foreground hover:bg-foreground/5"
@@ -63,7 +63,7 @@ export function SettingsModal() {
                 type="button"
                 aria-pressed={theme === "dark"}
                 onClick={() => setTheme("dark")}
-                className={`flex-1 min-h-[44px] flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-lg transition-all ${
+                className={`flex-1 min-h-[44px] flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-lg transition-[background-color,border-color,color,opacity] ${
                   theme === "dark"
                     ? "bg-card shadow-sm border border-border-strong text-foreground font-bold"
                     : "text-muted-foreground hover:text-foreground hover:bg-foreground/5"
@@ -77,7 +77,7 @@ export function SettingsModal() {
                 type="button"
                 aria-pressed={theme === "system"}
                 onClick={() => setTheme("system")}
-                className={`flex-1 min-h-[44px] flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-lg transition-all ${
+                className={`flex-1 min-h-[44px] flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-lg transition-[background-color,border-color,color,opacity] ${
                   theme === "system"
                     ? "bg-card shadow-sm border border-border-strong text-foreground font-bold"
                     : "text-muted-foreground hover:text-foreground hover:bg-foreground/5"

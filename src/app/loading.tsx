@@ -2,7 +2,7 @@ import { ViewTransition } from "react";
 
 export default function Loading() {
   return (
-    <ViewTransition exit="fade-out">
+    <ViewTransition exit="fade-out" default="none">
       <div
         role="status"
         aria-live="polite"

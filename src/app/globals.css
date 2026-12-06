@@ -15,6 +15,7 @@
   --success-foreground: #FFFFFF;
   --error: #DC2626;
   --error-foreground: #FFFFFF;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: light;
 }
 
@@ -60,6 +61,31 @@ body {
 }
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+
+  body {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   :focus {
     scroll-margin-top: 80px;
     scroll-margin-bottom: 60px;
@@ -73,6 +99,47 @@ body {
 
 input, select, textarea {
   color: var(--foreground);
+}
+
+/* Keep unlayered so Tailwind text-sm/text-xs utilities never drop touch inputs below 16px (prevents iOS Safari auto-zoom without disabling pinch-zoom) */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes modalOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.animate-modal-in {
+  animation: modalIn 200ms var(--ease-out-strong) forwards;
+  transform-origin: center;
+}
+
+.animate-modal-out {
+  animation: modalOut 150ms var(--ease-out-strong) forwards;
+  transform-origin: center;
 }
 
 @keyframes slideIn {
@@ -98,11 +165,11 @@ input, select, textarea {
 }
 
 .animate-slide-in {
-  animation: slideIn 0.3s ease-out forwards;
+  animation: slideIn 220ms var(--ease-out-strong) forwards;
 }
 
 .animate-slide-out {
-  animation: slideOut 0.25s ease-in forwards;
+  animation: slideOut 150ms var(--ease-out-strong) forwards;
 }
 
 @keyframes slideUp {
@@ -128,11 +195,11 @@ input, select, textarea {
 }
 
 .animate-slideDown {
-  animation: slideDown 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: slideDown 150ms var(--ease-out-strong) forwards;
 }
 
 .animate-slideUp {
-  animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: slideUp 220ms var(--ease-out-strong) forwards;
 }
 
 @keyframes fadeIn {
@@ -178,41 +245,52 @@ input, select, textarea {
 }
 
 .animate-ios-pop {
-  animation: ios-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: ios-pop 200ms var(--ease-out-strong) forwards;
 }
 
 .animate-ios-pop-out {
-  animation: ios-pop-out 0.2s ease-in forwards;
+  animation: ios-pop-out 150ms var(--ease-out-strong) forwards;
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.2s ease-out forwards;
+  animation: fadeIn 200ms var(--ease-out-strong) forwards;
 }
 
 .animate-fade-out {
-  animation: fadeOut 0.2s ease-in forwards;
+  animation: fadeOut 150ms var(--ease-out-strong) forwards;
 }
 
-/* View Transitions Recipes */
-@layer base {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0.3s;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
+/* View Transitions Recipes (React 19.3 <ViewTransition>) */
+::view-transition {
+  pointer-events: none;
+}
 
-  /* Fade transition (default) */
-  .view-transition-fade::view-transition-old(root) {
-    animation: fade-out 0.2s ease-in forwards;
-  }
-  .view-transition-fade::view-transition-new(root) {
-    animation: fade-in 0.3s ease-out backwards;
-  }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-out-strong);
+}
 
-  /* Shared element morph */
-  .view-transition-morph::view-transition-group(*) {
-    animation-duration: 0.4s;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+::view-transition-old(.fade-out) {
+  animation: fade-out 150ms var(--ease-out-strong) both;
+}
+
+::view-transition-new(.fade-in) {
+  animation: fade-in 200ms var(--ease-out-strong) both;
+}
+
+::view-transition-group(.morph) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-out-strong);
+}
+
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+
+@keyframes via-blur {
+  30% {
+    filter: blur(2px);
   }
 }
 
@@ -233,10 +311,12 @@ input, select, textarea {
     scroll-behavior: auto !important;
   }
 
-  ::view-transition-group(root),
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
 

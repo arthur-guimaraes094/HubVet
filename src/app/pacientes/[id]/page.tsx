@@ -138,16 +138,18 @@ export default async function PatientHistoryPage({
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
             {signedPatientPhotoUrl ? (
-              <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-primary/30 shadow-md shrink-0">
-                <Image
-                  src={signedPatientPhotoUrl}
-                  alt={patient.name}
-                  fill
-                  sizes="96px"
-                  unoptimized
-                  className="object-cover"
-                />
-              </div>
+              <ViewTransition name={`patient-photo-${patient.id}`} share="morph" default="none">
+                <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-primary/30 shadow-md shrink-0">
+                  <Image
+                    src={signedPatientPhotoUrl}
+                    alt={patient.name}
+                    fill
+                    sizes="96px"
+                    unoptimized
+                    className="object-cover"
+                  />
+                </div>
+              </ViewTransition>
             ) : (
               <div
                 aria-hidden="true"
@@ -470,17 +472,24 @@ export default async function PatientHistoryPage({
             <div className="flex flex-col gap-8 relative before:absolute before:left-[19px] before:top-2 before:bottom-2 before:w-0.5 before:bg-foreground/10">
               {consultations.map((consult) => {
                 const isScheduled = consult.status === 'Scheduled';
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                const rawPrescriptions = consult.prescriptions as any;
+                const rawPrescriptions: unknown = consult.prescriptions;
+                const prescriptionRecord =
+                  rawPrescriptions &&
+                  typeof rawPrescriptions === 'object' &&
+                  !Array.isArray(rawPrescriptions)
+                    ? (rawPrescriptions as Record<string, unknown>)
+                    : null;
                 const prescriptions: PrescriptionItem[] = Array.isArray(rawPrescriptions)
                   ? (rawPrescriptions as PrescriptionItem[])
-                  : Array.isArray(rawPrescriptions?.items)
-                  ? (rawPrescriptions.items as PrescriptionItem[])
+                  : Array.isArray(prescriptionRecord?.items)
+                  ? (prescriptionRecord.items as PrescriptionItem[])
                   : [];
                 const prescriptionText: string =
                   typeof rawPrescriptions === 'string'
                     ? rawPrescriptions
-                    : rawPrescriptions?.text || '';
+                    : typeof prescriptionRecord?.text === 'string'
+                    ? prescriptionRecord.text
+                    : '';
 
                 return (
                   <div key={consult.id} className="relative pl-12">

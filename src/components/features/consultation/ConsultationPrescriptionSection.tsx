@@ -335,7 +335,7 @@ export function ConsultationPrescriptionSection({
               <button
                 type="button"
                 onClick={handleOpenSaveTemplateModal}
-                className="min-h-[36px] text-xs font-bold text-primary bg-primary/10 border border-primary/20 px-3 py-1.5 rounded-xl hover:bg-primary/20 transition-all shrink-0 flex items-center gap-1"
+                className="min-h-[36px] text-xs font-bold text-primary bg-primary/10 border border-primary/20 px-3 py-1.5 rounded-xl hover:bg-primary/20 transition-colors shrink-0 flex items-center gap-1"
               >
                 <span aria-hidden="true">⭐</span> Salvar Receita Atual como Modelo
               </button>
@@ -347,7 +347,7 @@ export function ConsultationPrescriptionSection({
                 return (
                   <div
                     key={template.id}
-                    className="p-3 rounded-xl bg-foreground/[0.02] hover:bg-foreground/[0.04] border border-border flex flex-col justify-between gap-2 transition-all"
+                    className="p-3 rounded-xl bg-foreground/[0.02] hover:bg-foreground/[0.04] border border-border flex flex-col justify-between gap-2 transition-colors"
                   >
                     <div className="flex flex-col gap-1">
                       <div className="flex items-center justify-between gap-2">
@@ -380,14 +380,14 @@ export function ConsultationPrescriptionSection({
                       <button
                         type="button"
                         onClick={() => handleApplyTemplate(template, 'append')}
-                        className="flex-1 min-h-[36px] py-1.5 px-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-all text-center"
+                        className="flex-1 min-h-[36px] py-1.5 px-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-colors text-center"
                       >
                         + Inserir no Fim
                       </button>
                       <button
                         type="button"
                         onClick={() => handleApplyTemplate(template, 'replace')}
-                        className="min-h-[36px] py-1.5 px-2.5 rounded-lg bg-card border border-border-strong text-foreground/80 hover:text-foreground text-xs font-semibold transition-all"
+                        className="min-h-[36px] py-1.5 px-2.5 rounded-lg bg-card border border-border-strong text-foreground/80 hover:text-foreground text-xs font-semibold transition-colors"
                         title="Substituir todo o texto da receita por este modelo"
                       >
                         Substituir
@@ -428,7 +428,7 @@ export function ConsultationPrescriptionSection({
                   key={`${item.name}-${item.concentration || ''}-${idx}`}
                   type="button"
                   onClick={() => handleAppendCatalogItemToText(item)}
-                  className="group min-h-[36px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-foreground/5 hover:bg-primary hover:text-primary-foreground border border-border-strong hover:border-primary transition-all text-left"
+                  className="group min-h-[36px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-foreground/5 hover:bg-primary hover:text-primary-foreground border border-border-strong hover:border-primary transition-colors text-left"
                 >
                   <span className="text-xs font-black text-foreground group-hover:text-primary-foreground">
                     {item.name}
@@ -471,7 +471,7 @@ export function ConsultationPrescriptionSection({
               key={tag}
               type="button"
               onClick={() => handleAppendTag(tag)}
-              className="min-h-[32px] text-xs font-bold px-2.5 py-1 rounded-lg bg-card border border-border-strong hover:border-primary hover:text-primary transition-all text-foreground/80 active:scale-95"
+              className="min-h-[32px] text-xs font-bold px-2.5 py-1 rounded-lg bg-card border border-border-strong hover:border-primary hover:text-primary transition-[transform,background-color,border-color,color,opacity] text-foreground/80 active:scale-95"
             >
               + {tag.replace(':', '')}
             </button>

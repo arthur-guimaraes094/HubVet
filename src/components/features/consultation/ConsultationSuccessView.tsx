@@ -96,7 +96,7 @@ export function ConsultationSuccessView({
             <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
               Valor Total do Atendimento
             </span>
-            <span className="text-xl font-black text-emerald-800 dark:text-emerald-300">
+            <span className="text-xl font-black text-emerald-800 dark:text-emerald-300 tabular-nums">
               R$ {totalValue.toFixed(2)}
             </span>
           </div>
@@ -124,7 +124,7 @@ export function ConsultationSuccessView({
                   <span className="text-[11px] font-black uppercase tracking-wider text-neutral-800 mt-2">
                     Aponte a câmera do banco para pagar
                   </span>
-                  <span className="text-xs font-extrabold text-emerald-800">
+                  <span className="text-xs font-extrabold text-emerald-800 tabular-nums">
                     R$ {totalValue.toFixed(2)}
                   </span>
                 </div>
@@ -142,7 +142,7 @@ export function ConsultationSuccessView({
                           .catch(() => {});
                       }
                     }}
-                    className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
+                    className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-[transform,background-color,border-color,color,opacity] flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
                   >
                     <span aria-hidden="true">📋</span> PIX Copia e Cola
                   </button>
@@ -157,7 +157,7 @@ export function ConsultationSuccessView({
                         .catch(() => {});
                     }
                   }}
-                  className="min-h-[40px] py-2 px-3 rounded-xl bg-card border border-border-strong hover:border-emerald-600 text-foreground text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
+                  className="min-h-[40px] py-2 px-3 rounded-xl bg-card border border-border-strong hover:border-emerald-600 text-foreground text-xs font-bold transition-[transform,background-color,border-color,color,opacity] flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
                 >
                   <span aria-hidden="true">🔑</span> Chave
                 </button>
@@ -166,7 +166,7 @@ export function ConsultationSuccessView({
                     href={whatsappPixUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[40px] py-2 px-3.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95"
+                    className="min-h-[40px] py-2 px-3.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold transition-[transform,background-color,border-color,color,opacity] flex items-center justify-center gap-1.5 shadow-sm active:scale-95"
                   >
                     <span aria-hidden="true">📱</span> Cobrar PIX
                     <span className="sr-only"> (abre em nova aba)</span>
@@ -196,7 +196,7 @@ export function ConsultationSuccessView({
             href={whatsappSummaryUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full min-h-[44px] py-3.5 px-4 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-sm font-black shadow-sm flex items-center justify-center gap-2.5 transition-all active:scale-95"
+            className="w-full min-h-[44px] py-3.5 px-4 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-sm font-black shadow-sm flex items-center justify-center gap-2.5 transition-[transform,background-color,border-color,color,opacity] active:scale-95"
           >
             <svg aria-hidden="true" className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
               <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.073.376-.044.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.124.554 4.119 1.523 5.861l-1.616 5.908 6.06-1.59c1.674.912 3.593 1.421 5.633 1.421 6.627 0 12-5.373 12-12s-5.373-12-12-12z" />
@@ -221,7 +221,7 @@ export function ConsultationSuccessView({
         >
           <span aria-hidden="true">💊</span> Baixar Receituário Veterinário (PDF)
           {prescriptionsCount > 0 && (
-            <span className="px-2 py-0.5 rounded-full bg-secondary-foreground/15 text-xs font-black">
+            <span className="px-2 py-0.5 rounded-full bg-secondary-foreground/15 text-xs font-black tabular-nums">
               {prescriptionsCount}
             </span>
           )}

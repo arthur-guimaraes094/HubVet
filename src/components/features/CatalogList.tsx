@@ -125,7 +125,7 @@ export function CatalogList({ initialItems }: CatalogListProps) {
             placeholder="Pesquisar por nome do item..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-14 pr-14 py-5 bg-background rounded-2xl shadow-inner border border-border-strong text-foreground font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus-visible:ring-2 focus-visible:ring-primary transition-all text-lg"
+            className="w-full pl-14 pr-14 py-5 bg-background rounded-2xl shadow-inner border border-border-strong text-foreground font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus-visible:ring-2 focus-visible:ring-primary transition-colors text-lg"
           />
           <div
             aria-hidden="true"
@@ -158,7 +158,7 @@ export function CatalogList({ initialItems }: CatalogListProps) {
               id={filterId}
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="w-full min-h-[44px] appearance-none px-6 py-3.5 pr-12 bg-card rounded-full shadow-sm border border-border-strong text-foreground font-black uppercase tracking-widest text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-all cursor-pointer"
+              className="w-full min-h-[44px] appearance-none px-6 py-3.5 pr-12 bg-card rounded-full shadow-sm border border-border-strong text-foreground font-black uppercase tracking-widest text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors cursor-pointer"
             >
               <option className="bg-card text-foreground" value="all">TODOS OS ITENS</option>
               <option className="bg-card text-foreground" value="Medication">MEDICAMENTOS</option>
@@ -184,7 +184,7 @@ export function CatalogList({ initialItems }: CatalogListProps) {
               aria-checked={viewMode === 'list'}
               aria-label="Visualização em lista"
               onClick={() => setViewMode('list')}
-              className={`min-h-[44px] py-2 px-5 rounded-full transition-all duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              className={`min-h-[44px] py-2 px-5 rounded-full transition-[transform,background-color,border-color,color,opacity] duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 viewMode === 'list'
                   ? 'bg-primary text-primary-foreground shadow-sm border border-border'
                   : 'text-foreground/75 hover:text-foreground hover:bg-foreground/5'
@@ -201,7 +201,7 @@ export function CatalogList({ initialItems }: CatalogListProps) {
               aria-checked={viewMode === 'grid'}
               aria-label="Visualização em grade"
               onClick={() => setViewMode('grid')}
-              className={`min-h-[44px] py-2 px-5 rounded-full transition-all duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              className={`min-h-[44px] py-2 px-5 rounded-full transition-[transform,background-color,border-color,color,opacity] duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 viewMode === 'grid'
                   ? 'bg-primary text-primary-foreground shadow-sm border border-border'
                   : 'text-foreground/75 hover:text-foreground hover:bg-foreground/5'
@@ -238,7 +238,7 @@ export function CatalogList({ initialItems }: CatalogListProps) {
                 transform: pressingItemId === item.id ? 'scale(0.96)' : 'scale(1)',
                 WebkitTouchCallout: 'none',
               }}
-              className={`relative flex flex-col h-full group transition-all duration-500 rounded-3xl overflow-hidden hover:shadow-sm border border-border hover:border-primary/20 select-none ${
+              className={`relative flex flex-col h-full group transition-[transform,background-color,border-color,color,opacity] duration-200 rounded-3xl overflow-hidden hover:shadow-sm border border-border hover:border-primary/20 select-none ${
                 viewMode === 'list' ? 'p-5 sm:p-8 gap-4' : 'p-4 gap-2 text-center'
               } ${pressingItemId === item.id ? 'brightness-95' : ''} ${lastTriggeredId === item.id ? 'animate-haptic' : ''}`}
             >
@@ -297,7 +297,7 @@ export function CatalogList({ initialItems }: CatalogListProps) {
                   <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-0.5">
                     Valor Aplicação
                   </span>
-                  <span className={`${viewMode === 'list' ? 'text-2xl' : 'text-lg'} font-black text-primary tracking-tighter`}>
+                  <span className={`${viewMode === 'list' ? 'text-2xl' : 'text-lg'} font-black text-primary tracking-tighter tabular-nums`}>
                     R$ {item.salePrice.toFixed(2)}
                   </span>
                 </div>

@@ -210,7 +210,7 @@ export function ConsultationSuppliesSection({
             placeholder="Buscar item na maleta..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-foreground/5 rounded-2xl pl-5 pr-14 py-4 shadow-inner border border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary text-foreground font-medium placeholder:text-muted-foreground transition-all"
+            className="w-full bg-foreground/5 rounded-2xl pl-5 pr-14 py-4 shadow-inner border border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary text-foreground font-medium placeholder:text-muted-foreground transition-colors"
           />
           {searchTerm && (
             <button
@@ -244,7 +244,7 @@ export function ConsultationSuppliesSection({
                 key={item.id}
                 type="button"
                 onClick={() => onAddItem(item.id)}
-                className="flex items-center gap-3 px-5 py-3 bg-background shadow-sm hover:shadow-inner hover:bg-foreground/5 rounded-full border border-border-strong hover:border-primary/40 transition-all duration-300 group"
+                className="flex items-center gap-3 px-5 py-3 bg-background shadow-sm hover:shadow-inner hover:bg-foreground/5 rounded-full border border-border-strong hover:border-primary/40 transition-[transform,background-color,border-color,color,opacity] duration-200 group"
               >
                 <div className="flex flex-col items-start leading-tight">
                   <span className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
@@ -268,7 +268,7 @@ export function ConsultationSuppliesSection({
                   </div>
                 </div>
                 <div className="h-4 w-px bg-border mx-1"></div>
-                <span className="text-xs font-black text-primary transition-colors">
+                <span className="text-xs font-black text-primary transition-colors tabular-nums">
                   R$ {item.salePrice.toFixed(2)}
                 </span>
               </button>
@@ -292,10 +292,10 @@ export function ConsultationSuppliesSection({
               return (
                 <div
                   key={item.id}
-                  className="flex justify-between items-center p-3 bg-card rounded-2xl border border-border hover:border-primary/20 transition-all"
+                  className="flex justify-between items-center p-3 bg-card rounded-2xl border border-border hover:border-primary/20 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-xs font-black text-primary shadow-sm border border-border">
+                    <div className="w-8 h-8 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-xs font-black text-primary shadow-sm border border-border tabular-nums">
                       {item.quantity}x
                     </div>
                     <div className="flex flex-col min-w-0">
@@ -310,14 +310,14 @@ export function ConsultationSuppliesSection({
                     </div>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className="font-bold text-xs text-muted-foreground">
+                    <span className="font-bold text-xs text-muted-foreground tabular-nums">
                       R$ {invItem ? (invItem.salePrice * item.quantity).toFixed(2) : '0.00'}
                     </span>
                     <button
                       type="button"
                       onClick={() => onRemoveItem(item.id)}
                       aria-label={`Diminuir ou remover ${invItem?.name || 'item'}`}
-                      className="min-w-[44px] min-h-[44px] w-11 h-11 shrink-0 flex items-center justify-center rounded-full bg-error/10 text-red-700 dark:text-red-300 hover:bg-error hover:text-error-foreground transition-all duration-200"
+                      className="min-w-[44px] min-h-[44px] w-11 h-11 shrink-0 flex items-center justify-center rounded-full bg-error/10 text-red-700 dark:text-red-300 hover:bg-error hover:text-error-foreground transition-colors duration-200"
                     >
                       <svg
                         aria-hidden="true"

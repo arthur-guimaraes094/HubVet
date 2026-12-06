@@ -388,7 +388,7 @@ export function AgendaClient({ initialConsultations, patients }: AgendaClientPro
                 type="button"
                 aria-pressed={view === v}
                 onClick={() => setView(v)}
-                className={`flex-1 md:flex-none min-h-[44px] px-4 py-2 rounded-full text-[11px] font-black uppercase tracking-widest transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                className={`flex-1 md:flex-none min-h-[44px] px-4 py-2 rounded-full text-[11px] font-black uppercase tracking-widest transition-[transform,background-color,border-color,color,opacity] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   view === v
                     ? 'bg-primary text-primary-foreground shadow-sm border border-border'
                     : 'text-foreground/75 hover:text-foreground hover:bg-foreground/5'
@@ -467,7 +467,7 @@ export function AgendaClient({ initialConsultations, patients }: AgendaClientPro
                   return (
                     <Card
                       key={consult.id}
-                      className={`relative flex flex-col sm:flex-row justify-between items-center gap-6 border-l-8 overflow-hidden border border-border transition-all duration-300 ${
+                      className={`relative flex flex-col sm:flex-row justify-between items-center gap-6 border-l-8 overflow-hidden border border-border transition-[transform,background-color,border-color,color,opacity] duration-200 ${
                         isCompleted
                           ? 'border-emerald-500/50 bg-emerald-500/3'
                           : `border-primary shadow-lg shadow-primary/5 hover:shadow-sm ${
@@ -699,7 +699,7 @@ export function AgendaClient({ initialConsultations, patients }: AgendaClientPro
                         setCurrentDateStr(d.dateStr);
                         setView('day');
                       }}
-                      className={`bg-card rounded-2xl shadow-sm p-4 flex flex-col items-center gap-3 transition-all cursor-pointer hover:shadow-sm border border-border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                      className={`bg-card rounded-2xl shadow-sm p-4 flex flex-col items-center gap-3 transition-[background-color,border-color,color,opacity] cursor-pointer hover:shadow-sm border border-border text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                         isToday ? 'border-2 border-primary/50' : ''
                       }`}
                     >
@@ -793,7 +793,7 @@ export function AgendaClient({ initialConsultations, patients }: AgendaClientPro
                           setCurrentDateStr(d.dateStr);
                           setView('day');
                         }}
-                        className={`min-h-[44px] sm:aspect-square p-1 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                        className={`min-h-[44px] sm:aspect-square p-1 rounded-2xl flex flex-col items-center justify-center gap-1 transition-[background-color,border-color,color,opacity] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                           isToday
                             ? 'bg-primary/10 border-2 border-primary/40'
                             : d.currentMonth
@@ -855,7 +855,7 @@ export function AgendaClient({ initialConsultations, patients }: AgendaClientPro
                         setCurrentDateStr(m.monthStr);
                         setView('month');
                       }}
-                      className="bg-card rounded-2xl shadow-sm p-6 flex flex-col items-center gap-4 cursor-pointer hover:shadow-sm border border-border group transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      className="bg-card rounded-2xl shadow-sm p-6 flex flex-col items-center gap-4 cursor-pointer hover:shadow-sm border border-border group transition-[background-color,border-color,color,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       <span className="block text-sm font-black text-primary uppercase tracking-[0.2em]">
                         {shortMonth}

@@ -140,10 +140,10 @@ export function DoseCalculator() {
             <span className="text-sm font-bold text-emerald-800 dark:text-emerald-300">
               Volume a Administrar
             </span>
-            <span className="text-4xl font-extrabold text-emerald-800 dark:text-emerald-300 mt-1">
+            <span className="text-4xl font-extrabold text-emerald-800 dark:text-emerald-300 mt-1 tabular-nums">
               {result.volumeMl} ml
             </span>
-            <span className="text-sm font-bold text-emerald-800 dark:text-emerald-200 mt-1">
+            <span className="text-sm font-bold text-emerald-800 dark:text-emerald-200 mt-1 tabular-nums">
               Dose total: {result.totalMg} mg
             </span>
           </>
