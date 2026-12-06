@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useRouter } from 'next/navigation';
 import { compressPetPhoto } from '@/core/utils/image-compress';
 import { validateImageUpload } from '@/core/utils/upload-validation';
+import { validatePositiveWeightField } from '@/core/utils/formatters';
 import { normalizeStorageRef } from '@/infrastructure/storage/media';
 import {
   calculateYearsAndMonths,
@@ -57,6 +58,7 @@ export function EditPatientModal({ patient, isOpen, onClose }: EditPatientModalP
   const [patientName, setPatientName] = useState(patient.name);
   const [patientSpecies, setPatientSpecies] = useState(patient.species);
   const [patientWeight, setPatientWeight] = useState(patient.weight_kg?.toString() || '');
+  const [weightError, setWeightError] = useState<string | undefined>(undefined);
   const [patientBreed, setPatientBreed] = useState(patient.breed || '');
   const [patientColor, setPatientColor] = useState(patient.color || '');
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(patient.photo_url || null);
@@ -94,6 +96,7 @@ export function EditPatientModal({ patient, isOpen, onClose }: EditPatientModalP
       setPatientName(patient.name);
       setPatientSpecies(patient.species);
       setPatientWeight(patient.weight_kg?.toString() || '');
+      setWeightError(undefined);
       setPatientBreed(patient.breed || '');
       setPatientColor(patient.color || '');
       setPhotoPreviewUrl(patient.photo_url || null);
@@ -211,6 +214,13 @@ export function EditPatientModal({ patient, isOpen, onClose }: EditPatientModalP
       return;
     }
 
+    const nextWeightError = validatePositiveWeightField(patientWeight);
+    if (nextWeightError) {
+      setWeightError(nextWeightError);
+      error(nextWeightError);
+      return;
+    }
+
     setLoading(true);
     try {
       const result = await updatePatient(patient.id, {
@@ -264,7 +274,7 @@ export function EditPatientModal({ patient, isOpen, onClose }: EditPatientModalP
           </span>
 
           <div className="flex items-center gap-4 px-1">
-            <label className="relative w-20 h-20 rounded-full bg-card border-2 border-dashed border-primary/40 hover:border-primary flex items-center justify-center cursor-pointer overflow-hidden shrink-0 group transition-all shadow-sm focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2">
+            <label className="relative w-20 h-20 rounded-full bg-card border-2 border-dashed border-primary/40 hover:border-primary flex items-center justify-center cursor-pointer overflow-hidden shrink-0 group transition-colors shadow-sm focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2">
               {photoPreviewUrl ? (
                 <Image
                   src={photoPreviewUrl}
@@ -320,7 +330,7 @@ export function EditPatientModal({ patient, isOpen, onClose }: EditPatientModalP
                 value={patientSpecies}
                 onChange={(e) => setPatientSpecies(e.target.value)}
                 required
-                className={`w-full bg-card rounded-xl px-4 py-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary font-medium transition-all border border-border-strong appearance-none ${
+                className={`w-full bg-card rounded-xl px-4 py-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary font-medium transition-colors border border-border-strong appearance-none ${
                   !patientSpecies ? 'text-muted-foreground' : 'text-foreground'
                 }`}
               >
@@ -344,7 +354,15 @@ export function EditPatientModal({ patient, isOpen, onClose }: EditPatientModalP
               step="0.01"
               placeholder="0.0"
               value={patientWeight}
-              onChange={(e) => setPatientWeight(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setPatientWeight(next);
+                if (weightError && !validatePositiveWeightField(next)) {
+                  setWeightError(undefined);
+                }
+              }}
+              onBlur={() => setWeightError(validatePositiveWeightField(patientWeight))}
+              error={weightError}
               required
             />
           </div>
@@ -458,7 +476,7 @@ export function EditPatientModal({ patient, isOpen, onClose }: EditPatientModalP
                   id={fertilitySelectId}
                   value={fertilityStatus}
                   onChange={(e) => setFertilityStatus(e.target.value)}
-                  className="w-full bg-card rounded-xl px-4 py-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary font-medium transition-all border border-border-strong appearance-none text-foreground"
+                  className="w-full bg-card rounded-xl px-4 py-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary font-medium transition-colors border border-border-strong appearance-none text-foreground"
                 >
                   <option value="">Não informado</option>
                   <option value="Neutered">Castrado(a)</option>
@@ -488,7 +506,7 @@ export function EditPatientModal({ patient, isOpen, onClose }: EditPatientModalP
               value={clinicalObservations}
               onChange={(e) => setClinicalObservations(e.target.value)}
               placeholder="Ex: Alérgico a Dipirona, cardiopata, temperamento..."
-              className="w-full bg-card rounded-xl px-4 py-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary text-foreground font-medium placeholder:text-muted-foreground transition-all border border-border-strong min-h-[72px] resize-y text-sm"
+              className="w-full bg-card rounded-xl px-4 py-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary text-foreground font-medium placeholder:text-muted-foreground transition-colors border border-border-strong min-h-[72px] resize-y text-sm"
             />
           </div>
         </div>

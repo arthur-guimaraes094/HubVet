@@ -2,6 +2,7 @@ import { buttonClasses } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { QuickSearch } from "@/components/features/QuickSearch";
 import { VaccineAlertsCard, UpcomingVaccineItem } from "@/components/features/VaccineAlertsCard";
+import { TodayScheduleCard, TodayAppointmentItem } from "@/components/features/TodayScheduleCard";
 import Link from "next/link";
 import Image from "next/image";
 import { ViewTransition } from "react";
@@ -11,11 +12,20 @@ import { getBrazilDateString } from "@/core/utils/timezone";
 
 import { SettingsModal } from "@/components/features/SettingsModal";
 
+function firstRelation<T>(relation: T | T[] | null | undefined): T | null {
+  if (!relation) return null;
+  return Array.isArray(relation) ? (relation[0] ?? null) : relation;
+}
+
 export default async function Home() {
   const { supabase, userId } = await requireSession();
-  const in14DaysStr = getBrazilDateString(new Date(), 14);
+  const now = new Date();
+  const todayStr = getBrazilDateString(now);
+  const todayStart = `${todayStr}T00:00:00-03:00`;
+  const todayEnd = `${todayStr}T23:59:59.999-03:00`;
+  const in14DaysStr = getBrazilDateString(now, 14);
 
-  const [profileRes, vaccinesRes] = await Promise.all([
+  const [profileRes, vaccinesRes, todayConsultationsRes] = await Promise.all([
     supabase
       .from('profiles')
       .select('avatar_url')
@@ -29,6 +39,15 @@ export default async function Home() {
       .lte('next_due_date', in14DaysStr)
       .order('next_due_date', { ascending: true })
       .limit(10),
+    supabase
+      .from('consultations')
+      .select('id, date, type, address, patients(id, name, species, tutors(name, phone, address))')
+      .eq('profile_id', userId)
+      .eq('status', 'Scheduled')
+      .gte('date', todayStart)
+      .lte('date', todayEnd)
+      .order('date', { ascending: true })
+      .limit(8),
   ]);
 
   const avatarUrl = profileRes.data?.avatar_url
@@ -37,12 +56,9 @@ export default async function Home() {
 
   const upcomingVaccines: UpcomingVaccineItem[] = [];
   if (vaccinesRes.data && vaccinesRes.data.length > 0) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    vaccinesRes.data.forEach((v: any) => {
-      const patientObj = Array.isArray(v.patients) ? v.patients[0] : v.patients;
-      const tutorObj = Array.isArray(patientObj?.tutors)
-        ? patientObj.tutors[0]
-        : patientObj?.tutors;
+    for (const v of vaccinesRes.data) {
+      const patientObj = firstRelation(v.patients);
+      const tutorObj = firstRelation(patientObj?.tutors);
 
       if (patientObj) {
         upcomingVaccines.push({
@@ -56,7 +72,33 @@ export default async function Home() {
           nextDoseLabel: v.next_dose_label || 'Reforço Vacinal',
         });
       }
-    });
+    }
+  }
+
+  const todayAppointments: TodayAppointmentItem[] = [];
+  if (todayConsultationsRes.data && todayConsultationsRes.data.length > 0) {
+    for (const c of todayConsultationsRes.data) {
+      const patientObj = firstRelation(c.patients);
+      const tutorObj = firstRelation(patientObj?.tutors);
+
+      if (patientObj?.id) {
+        const resolvedAddress =
+          c.address?.trim() ||
+          (c.type !== 'Hospital' ? tutorObj?.address?.trim() : null) ||
+          null;
+
+        todayAppointments.push({
+          id: c.id,
+          date: c.date,
+          type: c.type,
+          patientId: patientObj.id,
+          patientName: patientObj.name || 'Paciente',
+          species: patientObj.species || null,
+          tutorName: tutorObj?.name || 'Tutor(a)',
+          address: resolvedAddress,
+        });
+      }
+    }
   }
 
   return (
@@ -79,7 +121,7 @@ export default async function Home() {
             <Link
               href="/perfil"
               aria-label="Abrir meu perfil"
-              className="w-16 h-16 bg-background rounded-full shadow-sm border border-border-strong flex items-center justify-center text-primary hover:shadow-inner bg-foreground/5 transition-all active:scale-95 cursor-pointer overflow-hidden p-1"
+              className="w-16 h-16 bg-background rounded-full shadow-sm border border-border-strong flex items-center justify-center text-primary hover:shadow-inner bg-foreground/5 transition-[transform,box-shadow,background-color] active:scale-95 cursor-pointer overflow-hidden p-1"
             >
               <div className="w-full h-full rounded-full overflow-hidden bg-foreground/5 flex items-center justify-center">
                 {avatarUrl ? (
@@ -99,6 +141,8 @@ export default async function Home() {
             </Link>
           </div>
         </header>
+
+        <TodayScheduleCard appointments={todayAppointments} />
 
         <VaccineAlertsCard vaccines={upcomingVaccines} />
 

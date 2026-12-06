@@ -1,5 +1,3 @@
-import { qrcodegen } from './qrcodegen';
-
 interface PixPayloadParams {
   key: string;
   keyType?: string;
@@ -175,8 +173,12 @@ export function generatePixPayload({
  * Gera o SVG vetorial do QR Code PIX (compatível 100% com o leitor de qualquer app bancário).
  * Utiliza o gerador QR Code puro em TypeScript (zero dependências externas).
  */
-export function generatePixQrCodeSvg(pixPayload: string, border: number = 2): string {
+export async function generatePixQrCodeSvg(
+  pixPayload: string,
+  border: number = 2
+): Promise<string> {
   if (!pixPayload) return '';
+  const { qrcodegen } = await import('./qrcodegen');
   const qr = qrcodegen.QrCode.encodeText(pixPayload, qrcodegen.QrCode.Ecc.MEDIUM);
   const parts: string[] = [];
   for (let y = 0; y < qr.size; y++) {
@@ -202,6 +204,6 @@ export async function generatePixQrCodeDataUrl(
 ): Promise<string> {
   if (!pixPayload) return '';
   const margin = options?.margin ?? 2;
-  const svg = generatePixQrCodeSvg(pixPayload, margin);
+  const svg = await generatePixQrCodeSvg(pixPayload, margin);
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

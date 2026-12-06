@@ -20,7 +20,7 @@ import { compressPetPhoto } from '@/core/utils/image-compress';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
 import Image from 'next/image';
-import { ConsultationSuccessView } from './consultation/ConsultationSuccessView';
+import dynamic from 'next/dynamic';
 import { ConsultationPrescriptionSection } from './consultation/ConsultationPrescriptionSection';
 import {
   ConsultationVaccinationSection,
@@ -30,6 +30,11 @@ import {
   ConsultationSuppliesSection,
   type InventoryItem,
 } from './consultation/ConsultationSuppliesSection';
+
+const ConsultationSuccessView = dynamic(
+  () => import('./consultation/ConsultationSuccessView').then((m) => m.ConsultationSuccessView),
+  { ssr: false }
+);
 
 export type { InventoryItem };
 
@@ -674,22 +679,19 @@ export function ConsultationForm({
   }, [effectivePixKey, effectivePixType, totalValue, vetName]);
 
   useEffect(() => {
-    let isMounted = true;
-    if (pixPayload) {
-      generatePixQrCodeDataUrl(pixPayload, { width: 220, margin: 1 })
-        .then((url) => {
-          if (isMounted) setPixQrCodeUrl(url);
-        })
-        .catch((err) => console.warn('Erro ao gerar QR Code PIX:', err));
-    } else {
-      Promise.resolve().then(() => {
-        if (isMounted) setPixQrCodeUrl('');
-      });
+    if (!showSuccess || !pixPayload) {
+      return;
     }
+    let isMounted = true;
+    generatePixQrCodeDataUrl(pixPayload, { width: 220, margin: 1 })
+      .then((url) => {
+        if (isMounted) setPixQrCodeUrl(url);
+      })
+      .catch((err) => console.warn('Erro ao gerar QR Code PIX:', err));
     return () => {
       isMounted = false;
     };
-  }, [pixPayload]);
+  }, [showSuccess, pixPayload]);
 
   if (showSuccess) {
     return (
@@ -745,7 +747,7 @@ export function ConsultationForm({
             <button
               type="button"
               onClick={handleDownloadRelatorioPDF}
-              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground text-xs font-black transition-all flex items-center gap-1.5"
+              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground text-xs font-black transition-colors flex items-center gap-1.5"
               title="Pré-visualizar Relatório em PDF"
             >
               <span aria-hidden="true">📄</span> Prévia Relatório
@@ -753,7 +755,7 @@ export function ConsultationForm({
             <button
               type="button"
               onClick={handleDownloadReceituarioPDF}
-              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-secondary/10 text-secondary hover:bg-secondary hover:text-secondary-foreground text-xs font-black transition-all flex items-center gap-1.5"
+              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-secondary/10 text-secondary hover:bg-secondary hover:text-secondary-foreground text-xs font-black transition-colors flex items-center gap-1.5"
               title="Pré-visualizar Receita em PDF"
             >
               <span aria-hidden="true">💊</span> Prévia Receita
@@ -850,7 +852,7 @@ export function ConsultationForm({
                 href={buildGoogleMapsUrl(address)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-black hover:bg-primary/90 transition-all inline-flex items-center gap-1.5 shadow-sm"
+                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-black hover:bg-primary/90 transition-colors inline-flex items-center gap-1.5 shadow-sm"
               >
                 <span aria-hidden="true">🗺️</span> Abrir no Mapa
                 <span className="sr-only"> (abre em nova aba)</span>
@@ -891,7 +893,7 @@ export function ConsultationForm({
               <span>
                 Incluir taxa de deslocamento no valor da consulta
                 {travelDistanceKm ? (
-                  <span className="text-xs font-black text-primary ml-1">
+                  <span className="text-xs font-black text-primary ml-1 tabular-nums">
                     ({travelDistanceKm} km ida e volta)
                   </span>
                 ) : null}
@@ -911,7 +913,7 @@ export function ConsultationForm({
                   value={travelFee}
                   onChange={(e) => setTravelFee(e.target.value)}
                   placeholder="0.00"
-                  className="w-24 bg-background border border-border-strong rounded-xl px-3 py-2 text-xs font-black text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="w-24 bg-background border border-border-strong rounded-xl px-3 py-2 text-xs font-black text-foreground tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 />
               </div>
             )}
@@ -1016,7 +1018,7 @@ export function ConsultationForm({
               </button>
             </div>
           ))}
-          <label className="w-24 h-24 rounded-2xl border-2 border-dashed border-border-strong hover:border-primary hover:bg-primary/5 transition-all flex flex-col items-center justify-center gap-1 cursor-pointer group focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2">
+          <label className="w-24 h-24 rounded-2xl border-2 border-dashed border-border-strong hover:border-primary hover:bg-primary/5 transition-colors flex flex-col items-center justify-center gap-1 cursor-pointer group focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2">
             <svg
               aria-hidden="true"
               className="w-6 h-6 text-muted-foreground group-hover:text-primary transition-colors"
@@ -1065,7 +1067,7 @@ export function ConsultationForm({
         <span className="text-xs font-black text-emerald-800 dark:text-emerald-300 uppercase tracking-[0.2em] relative z-10 text-center">
           Valor Total do Atendimento
         </span>
-        <div className="flex items-baseline gap-1 relative z-10">
+        <div className="flex items-baseline gap-1 relative z-10 tabular-nums">
           <span className="text-lg font-black text-emerald-800 dark:text-emerald-300">R$</span>
           <span className="text-5xl font-extrabold text-emerald-800 dark:text-emerald-300 tracking-tighter flex items-baseline">
             {Math.floor(totalCents / 100)}
@@ -1075,7 +1077,7 @@ export function ConsultationForm({
           </span>
         </div>
         {travelFeeCents > 0 && (
-          <span className="text-xs font-bold text-emerald-800 dark:text-emerald-200 relative z-10 text-center">
+          <span className="text-xs font-bold text-emerald-800 dark:text-emerald-200 relative z-10 text-center tabular-nums">
             Insumos/Serviços: R$ {(itemsTotalCents / 100).toFixed(2)} + Deslocamento: R${' '}
             {(travelFeeCents / 100).toFixed(2)}
           </span>

@@ -16,6 +16,13 @@ import {
   formatCep,
   formatFullAddress,
 } from '@/core/utils/cep';
+import {
+  formatCpfInput,
+  formatPhoneInput,
+  validateCepField,
+  validateCpfField,
+  validatePhoneField,
+} from '@/core/utils/formatters';
 
 export interface Tutor {
   id: string;
@@ -30,35 +37,6 @@ export interface Tutor {
   neighborhood?: string | null;
   city?: string | null;
   state?: string | null;
-}
-
-function formatCpfInput(raw: string): string {
-  let value = raw.replace(/\D/g, '');
-  if (value.length > 11) value = value.slice(0, 11);
-
-  if (value.length <= 3) return value;
-  if (value.length <= 6) return `${value.slice(0, 3)}.${value.slice(3)}`;
-  if (value.length <= 9) return `${value.slice(0, 3)}.${value.slice(3, 6)}.${value.slice(6)}`;
-  return `${value.slice(0, 3)}.${value.slice(3, 6)}.${value.slice(6, 9)}-${value.slice(9)}`;
-}
-
-function formatPhoneInput(raw: string, stripCountryPrefix = false): string {
-  let value = raw.replace(/\D/g, '');
-  if (stripCountryPrefix && (value.length === 12 || value.length === 13) && value.startsWith('55')) {
-    value = value.slice(2);
-  }
-  if (value.length > 11) value = value.slice(0, 11);
-
-  if (value.length <= 2) return value;
-
-  const ddd = value.slice(0, 2);
-  const part1 = value.slice(2, value.length <= 10 ? 6 : 7);
-  const part2 = value.slice(value.length <= 10 ? 6 : 7);
-
-  if (part2) {
-    return `(${ddd}) ${part1}-${part2}`;
-  }
-  return `(${ddd}) ${part1}`;
 }
 
 export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
@@ -92,6 +70,11 @@ export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
   const [editState, setEditState] = useState('');
   const [editFreeAddress, setEditFreeAddress] = useState('');
   const [loadingCep, setLoadingCep] = useState(false);
+  const [editErrors, setEditErrors] = useState<{
+    phone?: string;
+    cpf?: string;
+    cep?: string;
+  }>({});
 
   const { success, error } = useToast();
 
@@ -108,11 +91,15 @@ export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
     setEditCity(tutor.city || '');
     setEditState(tutor.state || '');
     setEditFreeAddress(tutor.address || '');
+    setEditErrors({});
   };
 
   const handleEditCepChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = formatCep(e.target.value);
     setEditCep(formatted);
+    if (editErrors.cep && !validateCepField(formatted)) {
+      setEditErrors((prev) => ({ ...prev, cep: undefined }));
+    }
     const digits = formatted.replace(/\D/g, '');
     if (digits.length === 8) {
       setLoadingCep(true);
@@ -204,6 +191,17 @@ export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
   const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!tutorToEdit) return;
+
+    const nextEditErrors = {
+      phone: validatePhoneField(editPhone),
+      cpf: validateCpfField(editCpf),
+      cep: validateCepField(editCep),
+    };
+    if (nextEditErrors.phone || nextEditErrors.cpf || nextEditErrors.cep) {
+      setEditErrors(nextEditErrors);
+      error('Corrija os campos destacados antes de salvar.');
+      return;
+    }
 
     setIsUpdating(true);
     const structuredAddr = formatFullAddress({
@@ -328,7 +326,7 @@ export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
             placeholder="Pesquisar tutor por nome, CPF, telefone ou endereço..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-background rounded-2xl pl-14 pr-14 py-4 shadow-inner border border-border-strong focus:outline-none focus:ring-2 focus:ring-primary/50 focus-visible:ring-2 focus-visible:ring-primary text-foreground font-medium placeholder:text-muted-foreground transition-all text-base"
+            className="w-full bg-background rounded-2xl pl-14 pr-14 py-4 shadow-inner border border-border-strong focus:outline-none focus:ring-2 focus:ring-primary/50 focus-visible:ring-2 focus-visible:ring-primary text-foreground font-medium placeholder:text-muted-foreground transition-colors text-base"
           />
           {searchTerm && (
             <button
@@ -355,7 +353,7 @@ export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
             aria-checked={viewMode === 'list'}
             aria-label="Visualização em lista"
             onClick={() => setViewMode('list')}
-            className={`min-h-[44px] py-2 px-5 rounded-full transition-all duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            className={`min-h-[44px] py-2 px-5 rounded-full transition-[background-color,color,box-shadow] duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               viewMode === 'list'
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'text-foreground/75 hover:text-foreground hover:bg-foreground/5'
@@ -372,7 +370,7 @@ export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
             aria-checked={viewMode === 'grid'}
             aria-label="Visualização em grade"
             onClick={() => setViewMode('grid')}
-            className={`min-h-[44px] py-2 px-5 rounded-full transition-all duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            className={`min-h-[44px] py-2 px-5 rounded-full transition-[background-color,color,box-shadow] duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               viewMode === 'grid'
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'text-foreground/75 hover:text-foreground hover:bg-foreground/5'
@@ -409,7 +407,7 @@ export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
             onMouseLeave={handleEndPress}
             onTouchStart={(e) => handleStartPress(e, tutor)}
             onTouchEnd={handleEndPress}
-            className={`group relative flex flex-col h-full hover:shadow-sm border border-border active:shadow-inner bg-foreground/5 transition-all duration-500 rounded-3xl overflow-hidden hover:border-primary/20 select-none has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary has-[a:focus-visible]:ring-offset-2 ${
+            className={`group relative flex flex-col h-full hover:shadow-sm border border-border active:shadow-inner bg-foreground/5 transition-[transform,box-shadow,border-color,filter] duration-200 rounded-3xl overflow-hidden hover:border-primary/20 select-none has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary has-[a:focus-visible]:ring-offset-2 ${
               pressingTutorId === tutor.id ? 'brightness-95' : ''
             } ${lastTriggeredId === tutor.id ? 'animate-haptic' : ''} ${
               viewMode === 'list' ? 'p-5 sm:p-8 gap-4' : 'p-4 gap-2 text-center'
@@ -446,7 +444,7 @@ export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
                 aria-hidden="true"
                 className={`${
                   viewMode === 'list' ? 'text-4xl order-2 pr-4' : 'text-6xl order-1 mb-4'
-                } transition-all duration-500 group-hover:scale-110 group-hover:-translate-y-1`}
+                } transition-transform duration-200 group-hover:scale-110 group-hover:-translate-y-1`}
               >
                 👤
               </div>
@@ -626,7 +624,12 @@ export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
       {/* Edit Tutor Modal */}
       <Modal
         isOpen={!!tutorToEdit}
-        onClose={() => !isUpdating && setTutorToEdit(null)}
+        onClose={() => {
+          if (!isUpdating) {
+            setTutorToEdit(null);
+            setEditErrors({});
+          }
+        }}
         title="Editar Tutor"
         showCloseButton={false}
         maxWidth="max-w-lg"
@@ -655,7 +658,17 @@ export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
               <Input
                 label="Telefone / WhatsApp"
                 value={editPhone}
-                onChange={(e) => setEditPhone(formatPhoneInput(e.target.value))}
+                onChange={(e) => {
+                  const formatted = formatPhoneInput(e.target.value);
+                  setEditPhone(formatted);
+                  if (editErrors.phone && !validatePhoneField(formatted)) {
+                    setEditErrors((prev) => ({ ...prev, phone: undefined }));
+                  }
+                }}
+                onBlur={() =>
+                  setEditErrors((prev) => ({ ...prev, phone: validatePhoneField(editPhone) }))
+                }
+                error={editErrors.phone}
                 placeholder="(84) 99999-9999"
                 autoComplete="tel"
                 inputMode="tel"
@@ -664,7 +677,17 @@ export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
               <Input
                 label="CPF"
                 value={editCpf}
-                onChange={(e) => setEditCpf(formatCpfInput(e.target.value))}
+                onChange={(e) => {
+                  const formatted = formatCpfInput(e.target.value);
+                  setEditCpf(formatted);
+                  if (editErrors.cpf && !validateCpfField(formatted)) {
+                    setEditErrors((prev) => ({ ...prev, cpf: undefined }));
+                  }
+                }}
+                onBlur={() =>
+                  setEditErrors((prev) => ({ ...prev, cpf: validateCpfField(editCpf) }))
+                }
+                error={editErrors.cpf}
                 placeholder="000.000.000-00"
                 inputMode="numeric"
                 maxLength={14}
@@ -693,6 +716,10 @@ export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
                   placeholder="00000-000"
                   value={editCep}
                   onChange={handleEditCepChange}
+                  onBlur={() =>
+                    setEditErrors((prev) => ({ ...prev, cep: validateCepField(editCep) }))
+                  }
+                  error={editErrors.cep}
                   autoComplete="postal-code"
                   inputMode="numeric"
                   maxLength={9}
@@ -769,7 +796,10 @@ export function TutorList({ initialTutors }: { initialTutors?: Tutor[] } = {}) {
             <Button
               type="button"
               variant="secondary"
-              onClick={() => setTutorToEdit(null)}
+              onClick={() => {
+                setTutorToEdit(null);
+                setEditErrors({});
+              }}
               disabled={isUpdating}
               className="flex-1 py-5! uppercase font-black text-[10px] tracking-widest"
             >

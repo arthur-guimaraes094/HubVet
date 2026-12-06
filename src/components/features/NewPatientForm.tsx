@@ -10,6 +10,14 @@ import { useToast } from '@/components/ui/Toast';
 import { compressPetPhoto } from '@/core/utils/image-compress';
 import { validateImageUpload } from '@/core/utils/upload-validation';
 import { fetchAddressByCep, formatCep, formatFullAddress } from '@/core/utils/cep';
+import {
+  formatCpfInput,
+  formatPhoneInput,
+  validateCepField,
+  validateCpfField,
+  validatePhoneField,
+  validatePositiveWeightField,
+} from '@/core/utils/formatters';
 import { estimateBirthDateFromAge, formatPatientAge } from '@/core/utils/age';
 import {
   COMMON_COAT_COLORS,
@@ -48,6 +56,12 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
   const [tutorName, setTutorName] = useState('');
   const [tutorPhone, setTutorPhone] = useState('');
   const [tutorCpf, setTutorCpf] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{
+    cpf?: string;
+    phone?: string;
+    cep?: string;
+    weight?: string;
+  }>({});
 
   // Endereço Completo do Tutor
   const [tutorCep, setTutorCep] = useState('');
@@ -130,45 +144,27 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
   }, [isOpen, patientSpecies]);
 
   const handleCpfChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let value = e.target.value.replace(/\D/g, '');
-    if (value.length > 11) value = value.slice(0, 11);
-
-    if (value.length <= 3) {
-      setTutorCpf(value);
-    } else if (value.length <= 6) {
-      setTutorCpf(`${value.slice(0, 3)}.${value.slice(3)}`);
-    } else if (value.length <= 9) {
-      setTutorCpf(`${value.slice(0, 3)}.${value.slice(3, 6)}.${value.slice(6)}`);
-    } else {
-      setTutorCpf(
-        `${value.slice(0, 3)}.${value.slice(3, 6)}.${value.slice(6, 9)}-${value.slice(9)}`
-      );
+    const formatted = formatCpfInput(e.target.value);
+    setTutorCpf(formatted);
+    if (fieldErrors.cpf && !validateCpfField(formatted)) {
+      setFieldErrors((prev) => ({ ...prev, cpf: undefined }));
     }
   };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let value = e.target.value.replace(/\D/g, '');
-    if (value.length > 11) value = value.slice(0, 11);
-
-    if (value.length <= 2) {
-      setTutorPhone(value);
-      return;
-    }
-
-    const ddd = value.slice(0, 2);
-    const part1 = value.slice(2, value.length <= 10 ? 6 : 7);
-    const part2 = value.slice(value.length <= 10 ? 6 : 7);
-
-    if (part2) {
-      setTutorPhone(`(${ddd}) ${part1}-${part2}`);
-    } else {
-      setTutorPhone(`(${ddd}) ${part1}`);
+    const formatted = formatPhoneInput(e.target.value);
+    setTutorPhone(formatted);
+    if (fieldErrors.phone && !validatePhoneField(formatted)) {
+      setFieldErrors((prev) => ({ ...prev, phone: undefined }));
     }
   };
 
   const handleCepChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = formatCep(e.target.value);
     setTutorCep(formatted);
+    if (fieldErrors.cep && !validateCepField(formatted)) {
+      setFieldErrors((prev) => ({ ...prev, cep: undefined }));
+    }
 
     const digits = formatted.replace(/\D/g, '');
     if (digits.length === 8) {
@@ -291,6 +287,23 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
       return;
     }
 
+    const nextFieldErrors = {
+      cpf: tutorSelectionMode === 'new' ? validateCpfField(tutorCpf) : undefined,
+      phone: tutorSelectionMode === 'new' ? validatePhoneField(tutorPhone) : undefined,
+      cep: tutorSelectionMode === 'new' ? validateCepField(tutorCep) : undefined,
+      weight: validatePositiveWeightField(patientWeight),
+    };
+    if (
+      nextFieldErrors.cpf ||
+      nextFieldErrors.phone ||
+      nextFieldErrors.cep ||
+      nextFieldErrors.weight
+    ) {
+      setFieldErrors(nextFieldErrors);
+      error('Corrija os campos destacados antes de salvar.');
+      return;
+    }
+
     const fullTutorAddr = formatFullAddress({
       cep: tutorCep,
       street: tutorStreet,
@@ -366,6 +379,7 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
       setFertilityStatus('');
       setFertilityNotes('');
       setClinicalObservations('');
+      setFieldErrors({});
     } catch {
       error('Ocorreu um erro inesperado.');
     } finally {
@@ -381,7 +395,10 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
 
       <Modal
         isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
+        onClose={() => {
+          setIsOpen(false);
+          setFieldErrors({});
+        }}
         title="Novo Cadastro"
         showCloseButton={false}
         maxWidth="max-w-lg"
@@ -410,7 +427,7 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
                   role="radio"
                   aria-checked={tutorSelectionMode === 'new'}
                   onClick={() => setTutorSelectionMode('new')}
-                  className={`min-h-[36px] py-1.5 px-3.5 rounded-full transition-all text-[11px] font-black uppercase tracking-wider ${
+                  className={`min-h-[36px] py-1.5 px-3.5 rounded-full transition-[background-color,color,box-shadow] text-[11px] font-black uppercase tracking-wider ${
                     tutorSelectionMode === 'new'
                       ? 'bg-primary text-primary-foreground shadow-sm'
                       : 'text-foreground/80 hover:text-foreground'
@@ -422,8 +439,11 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
                   type="button"
                   role="radio"
                   aria-checked={tutorSelectionMode === 'existing'}
-                  onClick={() => setTutorSelectionMode('existing')}
-                  className={`min-h-[36px] py-1.5 px-3.5 rounded-full transition-all text-[11px] font-black uppercase tracking-wider ${
+                  onClick={() => {
+                    setTutorSelectionMode('existing');
+                    setFieldErrors((prev) => ({ ...prev, cpf: undefined, phone: undefined, cep: undefined }));
+                  }}
+                  className={`min-h-[36px] py-1.5 px-3.5 rounded-full transition-[background-color,color,box-shadow] text-[11px] font-black uppercase tracking-wider ${
                     tutorSelectionMode === 'existing'
                       ? 'bg-primary text-primary-foreground shadow-sm'
                       : 'text-foreground/80 hover:text-foreground'
@@ -451,6 +471,10 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
                     placeholder="000.000.000-00"
                     value={tutorCpf}
                     onChange={handleCpfChange}
+                    onBlur={() =>
+                      setFieldErrors((prev) => ({ ...prev, cpf: validateCpfField(tutorCpf) }))
+                    }
+                    error={fieldErrors.cpf}
                     maxLength={14}
                   />
                   <Input
@@ -461,6 +485,10 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
                     placeholder="(84) 99999-9999"
                     value={tutorPhone}
                     onChange={handlePhoneChange}
+                    onBlur={() =>
+                      setFieldErrors((prev) => ({ ...prev, phone: validatePhoneField(tutorPhone) }))
+                    }
+                    error={fieldErrors.phone}
                     maxLength={15}
                   />
                 </div>
@@ -486,6 +514,10 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
                       placeholder="00000-000"
                       value={tutorCep}
                       onChange={handleCepChange}
+                      onBlur={() =>
+                        setFieldErrors((prev) => ({ ...prev, cep: validateCepField(tutorCep) }))
+                      }
+                      error={fieldErrors.cep}
                       maxLength={9}
                     />
                     <div className="col-span-2">
@@ -617,7 +649,7 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
                         setActiveTutorIndex(-1);
                       }
                     }}
-                    className="w-full bg-background rounded-2xl px-5 py-3.5 shadow-inner border border-border-strong outline-none focus-visible:ring-2 focus-visible:ring-primary text-foreground placeholder:text-muted-foreground font-medium transition-all"
+                    className="w-full bg-background rounded-2xl px-5 py-3.5 shadow-inner border border-border-strong outline-none focus-visible:ring-2 focus-visible:ring-primary text-foreground placeholder:text-muted-foreground font-medium transition-colors"
                     required={tutorSelectionMode === 'existing'}
                   />
                   {showTutorListbox && (
@@ -680,7 +712,7 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
 
             {/* Foto do Pet */}
             <div className="flex items-center gap-4 px-1">
-              <label className="relative w-20 h-20 rounded-full bg-card border-2 border-dashed border-primary/40 hover:border-primary flex items-center justify-center cursor-pointer overflow-hidden shrink-0 group transition-all shadow-sm focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2">
+              <label className="relative w-20 h-20 rounded-full bg-card border-2 border-dashed border-primary/40 hover:border-primary flex items-center justify-center cursor-pointer overflow-hidden shrink-0 group transition-colors shadow-sm focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2">
                 {photoPreviewUrl ? (
                   <Image
                     src={photoPreviewUrl}
@@ -734,7 +766,7 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
                   value={patientSpecies}
                   onChange={(e) => setPatientSpecies(e.target.value)}
                   required
-                  className={`w-full bg-card rounded-xl px-4 py-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary font-medium transition-all border border-border-strong appearance-none ${
+                  className={`w-full bg-card rounded-xl px-4 py-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary font-medium transition-colors border border-border-strong appearance-none ${
                     !patientSpecies ? 'text-muted-foreground' : 'text-foreground'
                   }`}
                 >
@@ -758,7 +790,20 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
                 step="0.01"
                 placeholder="0.0"
                 value={patientWeight}
-                onChange={(e) => setPatientWeight(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setPatientWeight(next);
+                  if (fieldErrors.weight && !validatePositiveWeightField(next)) {
+                    setFieldErrors((prev) => ({ ...prev, weight: undefined }));
+                  }
+                }}
+                onBlur={() =>
+                  setFieldErrors((prev) => ({
+                    ...prev,
+                    weight: validatePositiveWeightField(patientWeight),
+                  }))
+                }
+                error={fieldErrors.weight}
                 required
               />
             </div>
@@ -873,7 +918,7 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
                     id={fertilitySelectId}
                     value={fertilityStatus}
                     onChange={(e) => setFertilityStatus(e.target.value)}
-                    className="w-full bg-card rounded-xl px-4 py-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary font-medium transition-all border border-border-strong appearance-none text-foreground"
+                    className="w-full bg-card rounded-xl px-4 py-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary font-medium transition-colors border border-border-strong appearance-none text-foreground"
                   >
                     <option value="">Não informado</option>
                     <option value="Neutered">Castrado(a)</option>
@@ -903,7 +948,7 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
                 value={clinicalObservations}
                 onChange={(e) => setClinicalObservations(e.target.value)}
                 placeholder="Ex: Alérgico a Dipirona, cardiopata, temperamento arisco..."
-                className="w-full bg-card rounded-xl px-4 py-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary text-foreground font-medium placeholder:text-muted-foreground transition-all border border-border-strong min-h-[72px] resize-y text-sm"
+                className="w-full bg-card rounded-xl px-4 py-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary text-foreground font-medium placeholder:text-muted-foreground transition-colors border border-border-strong min-h-[72px] resize-y text-sm"
               />
             </div>
           </div>
@@ -912,7 +957,10 @@ export function NewPatientForm({ initialTutorId, initialTutorName }: NewPatientF
             <Button
               type="button"
               variant="secondary"
-              onClick={() => setIsOpen(false)}
+              onClick={() => {
+                setIsOpen(false);
+                setFieldErrors({});
+              }}
               className="flex-1 py-5! uppercase font-black text-[10px] tracking-widest"
             >
               Cancelar

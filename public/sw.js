@@ -1,5 +1,6 @@
-const CACHE_NAME = 'hubvet-static-v1';
+const CACHE_NAME = 'hubvet-static-v2';
 const PRECACHE_ASSETS = [
+  '/offline',
   '/manifest.json',
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
@@ -9,7 +10,19 @@ const PRECACHE_ASSETS = [
 self.addEventListener('install', function (event) {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(
+        PRECACHE_ASSETS.map((asset) =>
+          fetch(new Request(asset, { cache: 'reload' }))
+            .then((response) => {
+              if (response && response.status === 200 && !response.redirected) {
+                return cache.put(asset, response);
+              }
+            })
+            .catch(() => {})
+        )
+      )
+    )
   );
 });
 
@@ -34,8 +47,47 @@ self.addEventListener('fetch', function (event) {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache API endpoints or HTML navigation requests (authenticated clinical data)
-  if (url.pathname.startsWith('/api/') || event.request.mode === 'navigate') {
+  // Never cache API endpoints
+  if (url.pathname.startsWith('/api/')) {
+    return;
+  }
+
+  // Handle HTML navigation requests
+  if (event.request.mode === 'navigate') {
+    const offlineFallback = () =>
+      caches.match('/offline').then(
+        (cachedOffline) =>
+          cachedOffline ||
+          new Response('Sem conexão no momento.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          })
+      );
+
+    // Offline-capable utility page: Network-First for /calculadora
+    if (url.pathname === '/calculadora') {
+      event.respondWith(
+        fetch(event.request)
+          .then((response) => {
+            if (response && response.status === 200 && !response.redirected) {
+              const responseClone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => {
+                cache.put('/calculadora', responseClone);
+              });
+            }
+            return response;
+          })
+          .catch(() =>
+            caches
+              .match('/calculadora')
+              .then((cachedCalc) => cachedCalc || offlineFallback())
+          )
+      );
+      return;
+    }
+
+    // All other navigations (authenticated clinical pages): Network-Only with /offline fallback
+    event.respondWith(fetch(event.request).catch(offlineFallback));
     return;
   }
 

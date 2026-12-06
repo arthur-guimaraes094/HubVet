@@ -7,6 +7,12 @@ import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { updateProfile, signOut } from '@/app/perfil/actions';
 import { fetchAddressByCep, formatCep } from '@/core/utils/cep';
+import {
+  formatPhoneInput,
+  validateCepField,
+  validateCpfField,
+  validatePhoneField,
+} from '@/core/utils/formatters';
 import { compressPetPhoto } from '@/core/utils/image-compress';
 import { validateImageUpload } from '@/core/utils/upload-validation';
 import { useRouter } from 'next/navigation';
@@ -36,7 +42,9 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [fullName, setFullName] = useState(initialData.full_name || '');
   const [crmv, setCrmv] = useState(initialData.crmv || '');
-  const [phone, setPhone] = useState(initialData.phone || '');
+  const [phone, setPhone] = useState(
+    initialData.phone ? formatPhoneInput(initialData.phone, true) : ''
+  );
   const [baseCep, setBaseCep] = useState(initialData.base_cep || '59152-250');
   const [baseAddress, setBaseAddress] = useState(
     initialData.base_address || 'Rua das Embarcações, 171, Nova Parnamirim, Parnamirim - RN'
@@ -45,6 +53,11 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
   const [loadingCep, setLoadingCep] = useState(false);
   const [pixKey, setPixKey] = useState<string>(initialData.pix_key || '');
   const [pixKeyType, setPixKeyType] = useState<string>(initialData.pix_key_type || 'CPF');
+  const [fieldErrors, setFieldErrors] = useState<{
+    phone?: string;
+    cep?: string;
+    pixCpf?: string;
+  }>({});
 
   const [avatarPreview, setAvatarPreview] = useState<string | null>(
     initialData.avatar_url || null
@@ -69,28 +82,19 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
   }, []);
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let value = e.target.value.replace(/\D/g, '');
-    if (value.length > 11) value = value.slice(0, 11);
-
-    if (value.length <= 2) {
-      setPhone(value);
-      return;
-    }
-
-    const ddd = value.slice(0, 2);
-    const part1 = value.slice(2, value.length <= 10 ? 6 : 7);
-    const part2 = value.slice(value.length <= 10 ? 6 : 7);
-
-    if (part2) {
-      setPhone(`(${ddd}) ${part1}-${part2}`);
-    } else {
-      setPhone(`(${ddd}) ${part1}`);
+    const formatted = formatPhoneInput(e.target.value);
+    setPhone(formatted);
+    if (fieldErrors.phone && !validatePhoneField(formatted)) {
+      setFieldErrors((prev) => ({ ...prev, phone: undefined }));
     }
   };
 
   const handleBaseCepChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = formatCep(e.target.value);
     setBaseCep(formatted);
+    if (fieldErrors.cep && !validateCepField(formatted)) {
+      setFieldErrors((prev) => ({ ...prev, cep: undefined }));
+    }
     const digits = formatted.replace(/\D/g, '');
     if (digits.length === 8) {
       setLoadingCep(true);
@@ -129,6 +133,18 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const nextFieldErrors = {
+      phone: validatePhoneField(phone),
+      cep: validateCepField(baseCep),
+      pixCpf: pixKeyType === 'CPF' ? validateCpfField(pixKey) : undefined,
+    };
+    if (nextFieldErrors.phone || nextFieldErrors.cep || nextFieldErrors.pixCpf) {
+      setFieldErrors(nextFieldErrors);
+      error('Corrija os campos destacados antes de salvar.');
+      return;
+    }
+
     setLoading(true);
     setSubmitError(null);
     try {
@@ -202,7 +218,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
       <form onSubmit={handleSave} className="flex flex-col gap-8">
         {/* Avatar Upload */}
         <div className="flex items-center justify-center mb-4">
-          <label className="relative flex items-center justify-center w-32 h-32 bg-background rounded-full cursor-pointer overflow-hidden group shadow-sm border border-border-strong hover:shadow-inner transition-all p-1.5 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2">
+          <label className="relative flex items-center justify-center w-32 h-32 bg-background rounded-full cursor-pointer overflow-hidden group shadow-sm border border-border-strong hover:shadow-inner transition-shadow p-1.5 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2">
             <div className="w-full h-full rounded-full overflow-hidden bg-foreground/5 flex items-center justify-center">
               {avatarPreview ? (
                 <Image
@@ -276,6 +292,11 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
               autoComplete="tel"
               value={phone}
               onChange={handlePhoneChange}
+              onBlur={() =>
+                setFieldErrors((prev) => ({ ...prev, phone: validatePhoneField(phone) }))
+              }
+              error={fieldErrors.phone}
+              maxLength={15}
               placeholder="(84) 98636-5455"
             />
           </div>
@@ -300,6 +321,10 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                 placeholder="59152-250"
                 value={baseCep}
                 onChange={handleBaseCepChange}
+                onBlur={() =>
+                  setFieldErrors((prev) => ({ ...prev, cep: validateCepField(baseCep) }))
+                }
+                error={fieldErrors.cep}
                 maxLength={9}
               />
               <Input
@@ -344,7 +369,13 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                 <select
                   id={pixKeyTypeId}
                   value={pixKeyType}
-                  onChange={(e) => setPixKeyType(e.target.value)}
+                  onChange={(e) => {
+                    const nextType = e.target.value;
+                    setPixKeyType(nextType);
+                    if (nextType !== 'CPF') {
+                      setFieldErrors((prev) => ({ ...prev, pixCpf: undefined }));
+                    }
+                  }}
                   className="w-full bg-card border border-border-strong rounded-xl px-3.5 py-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <option value="CPF">CPF</option>
@@ -359,7 +390,19 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                   label="Chave PIX"
                   placeholder="Ex: 84986365455 ou seu@email.com"
                   value={pixKey}
-                  onChange={(e) => setPixKey(e.target.value)}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setPixKey(next);
+                    if (pixKeyType === 'CPF' && fieldErrors.pixCpf && !validateCpfField(next)) {
+                      setFieldErrors((prev) => ({ ...prev, pixCpf: undefined }));
+                    }
+                  }}
+                  onBlur={() => {
+                    if (pixKeyType === 'CPF') {
+                      setFieldErrors((prev) => ({ ...prev, pixCpf: validateCpfField(pixKey) }));
+                    }
+                  }}
+                  error={pixKeyType === 'CPF' ? fieldErrors.pixCpf : undefined}
                 />
               </div>
             </div>

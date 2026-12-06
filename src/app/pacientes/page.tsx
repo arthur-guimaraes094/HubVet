@@ -6,6 +6,7 @@ import { NewPatientForm } from '@/components/features/NewPatientForm';
 import { PatientSearchList } from '@/components/features/PatientSearchList';
 import Link from 'next/link';
 import { Metadata } from 'next';
+import { ViewTransition } from 'react';
 import { z } from 'zod';
 
 export const revalidate = 0;
@@ -28,18 +29,7 @@ export default async function PacientesPage({
     : null;
   const validTutorId = tutorIdParse?.success ? tutorIdParse.data : undefined;
 
-  let verifiedTutorName: string | undefined;
-  if (validTutorId) {
-    const { data: tutorRow } = await supabase
-      .from('tutors')
-      .select('name')
-      .eq('id', validTutorId)
-      .eq('profile_id', userId)
-      .maybeSingle();
-    verifiedTutorName = tutorRow?.name || undefined;
-  }
-
-  let query = supabase
+  let patientsQuery = supabase
     .from('patients')
     .select(`
       *,
@@ -51,10 +41,23 @@ export default async function PacientesPage({
     .eq('tutors.profile_id', userId);
 
   if (validTutorId) {
-    query = query.eq('tutor_id', validTutorId);
+    patientsQuery = patientsQuery.eq('tutor_id', validTutorId);
   }
 
-  const { data: rawPatients, error } = await query.order('created_at', { ascending: false });
+  const [tutorRes, patientsRes] = await Promise.all([
+    validTutorId
+      ? supabase
+          .from('tutors')
+          .select('name')
+          .eq('id', validTutorId)
+          .eq('profile_id', userId)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+    patientsQuery.order('created_at', { ascending: false }).limit(300),
+  ]);
+
+  const verifiedTutorName = tutorRes.data?.name || undefined;
+  const { data: rawPatients, error } = patientsRes;
   if (error) {
     console.error('Erro ao buscar pacientes:', error.code);
   }
@@ -73,38 +76,40 @@ export default async function PacientesPage({
   }));
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="flex-1 flex flex-col p-4 sm:p-8 gap-8 sm:gap-12 w-full max-w-5xl mx-auto outline-none"
-    >
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-        <div className="flex flex-col items-center sm:items-start">
-          <h1 className="text-4xl font-black text-foreground tracking-tighter">
-            {verifiedTutorName ? `Pets de ${verifiedTutorName}` : 'Meus Pacientes'}
-          </h1>
+    <ViewTransition enter="fade-in" default="none">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 flex flex-col p-4 sm:p-8 gap-8 sm:gap-12 w-full max-w-5xl mx-auto outline-none"
+      >
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="flex flex-col items-center sm:items-start">
+            <h1 className="text-4xl font-black text-foreground tracking-tighter">
+              {verifiedTutorName ? `Pets de ${verifiedTutorName}` : 'Meus Pacientes'}
+            </h1>
+          </div>
+          <div className="flex gap-4">
+            <NewPatientForm
+              key={verifiedTutorName && validTutorId ? validTutorId : 'all'}
+              initialTutorId={verifiedTutorName ? validTutorId : undefined}
+              initialTutorName={verifiedTutorName}
+            />
+            <Link href="/" className={buttonClasses('secondary', 'px-6! py-2! text-sm')}>
+              Voltar
+            </Link>
+          </div>
         </div>
-        <div className="flex gap-4">
-          <NewPatientForm
-            key={verifiedTutorName && validTutorId ? validTutorId : 'all'}
-            initialTutorId={verifiedTutorName ? validTutorId : undefined}
-            initialTutorName={verifiedTutorName}
-          />
-          <Link href="/" className={buttonClasses('secondary', 'px-6! py-2! text-sm')}>
-            Voltar
-          </Link>
-        </div>
-      </div>
 
-      {error ? (
-        <Card role="alert" className="bg-error/15 border-error/30 p-6">
-          <p className="text-red-800 dark:text-red-200 font-bold text-center">
-            Erro ao carregar pacientes. Tente novamente.
-          </p>
-        </Card>
-      ) : (
-        <PatientSearchList initialPatients={patients || []} />
-      )}
-    </main>
+        {error ? (
+          <Card role="alert" className="bg-error/15 border-error/30 p-6">
+            <p className="text-red-800 dark:text-red-200 font-bold text-center">
+              Erro ao carregar pacientes. Tente novamente.
+            </p>
+          </Card>
+        ) : (
+          <PatientSearchList initialPatients={patients || []} />
+        )}
+      </main>
+    </ViewTransition>
   );
 }
